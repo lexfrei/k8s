@@ -17,3 +17,34 @@
   ansible.builtin.command: apparmor_parser --replace /etc/apparmor.d/cri-containerd.apparmor.d
   when: node_prep_apparmor_profile is changed
   changed_when: true
+
+# While the unprivileged-unconfined restriction is on, an exec inside a
+# container is matched against the host's path-attached profiles and the
+# match is stacked onto the container profile. The distribution ships
+# profiles for software that is not installed on the node but does run in
+# containers at the same path; the transmission one confines the daemon to
+# the host package's directories, so the containerised daemon cannot read
+# its own config volume and silently starts with defaults.
+- name: Create the AppArmor disable directory
+  ansible.builtin.file:
+    path: /etc/apparmor.d/disable
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Disable host AppArmor profiles that capture containerised binaries
+  ansible.builtin.file:
+    src: "/etc/apparmor.d/{{ item }}"
+    dest: "/etc/apparmor.d/disable/{{ item }}"
+    state: link
+  loop: "{{ node_prep_apparmor_disabled_profiles }}"
+  register: node_prep_apparmor_disabled
+
+- name: Unload disabled host AppArmor profiles
+  ansible.builtin.command: "apparmor_parser --remove /etc/apparmor.d/{{ item.item }}"
+  loop: "{{ node_prep_apparmor_disabled.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item is changed
+  changed_when: true

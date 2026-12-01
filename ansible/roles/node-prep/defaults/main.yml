@@ -43,6 +43,11 @@ node_prep_apt_retry_delay: 10         # Delay between retries in seconds
 node_prep_wifi_interface: "wls2"
 node_prep_wifi_access_points: []
 
+# Host AppArmor profile files (names under /etc/apparmor.d) to disable
+# because they attach by path to binaries that only run in containers here.
+node_prep_apparmor_disabled_profiles:
+  - transmission
+
 # Sysctl - Kernel panic settings
 # Converted from Argo Workflows manifests/argo-workflows/workflow-template-new-node-setup.yaml
 node_prep_kernel_panic: 10                    # Reboot after 10 seconds on kernel panic
