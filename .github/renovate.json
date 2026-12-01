@@ -1,37 +1,30 @@
 {
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": [
+        "github>lexfrei/renovate-config",
         ":pinVersions",
-        ":pinDependencies",
-        ":semanticCommits"
+        ":pinDependencies"
     ],
-    "minimumReleaseAgeBehaviour": "timestamp-optional",
     "major": {
-        "minimumReleaseAge": "5 days",
-        "labels": [
+        "addLabels": [
             "major"
         ]
     },
     "minor": {
-        "minimumReleaseAge": "3 days",
-        "labels": [
+        "addLabels": [
             "minor"
         ]
     },
-    "dependencyDashboard": true,
-    "timezone": "Asia/Tbilisi",
     "argocd": {
         "managerFilePatterns": [
             "/argocd/.+\\.yaml$/"
         ],
-        "labels": [
+        "addLabels": [
             "argocd"
         ]
     },
     "github-actions": {
-        "managerFilePatterns": [
-            "/^\\.github/workflows/[^/]+\\.ya?ml$/"
-        ],
-        "labels": [
+        "addLabels": [
             "github-actions"
         ]
     },
@@ -73,9 +66,6 @@
             "datasourceTemplate": "docker"
         }
     ],
-    "automerge": true,
-    "prHourlyLimit": 5,
-    "prConcurrentLimit": 10,
     "ansible-galaxy": {
         "enabled": false
     }

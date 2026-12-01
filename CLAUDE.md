@@ -506,12 +506,10 @@ Move ArgoCD Application manifest from `argocd/CATEGORY/` to `argocd-disabled/`
 
 ## Renovate Configuration
 
-Renovate bot is configured with:
-- Semantic commits enabled
-- Automerge enabled
-- Version pinning for all dependencies
-- Separate labels for major/minor/argocd/github-actions updates
-- Staging periods: 5 days for major, 3 days for minor
-- PR limits: 5 hourly, 10 concurrent
-- Timezone: Asia/Tbilisi
+Renovate extends the shared preset `github>lexfrei/renovate-config` (semantic commits, automerge, grouping, vulnerability alerts). `.github/renovate.json` only adds what is specific to this repository:
 
+- Version pinning for all dependencies
+- Extra labels: `major`, `minor`, `argocd`, `github-actions`
+- File patterns for the `argocd` and `kubernetes` managers
+- Custom managers: the k3s-ansible commit in `ansible/requirements.yaml`, `# renovate:` annotated image tags in ArgoCD applications, CNPG `imageName` values
+- `ansible-galaxy` manager disabled
