@@ -28,9 +28,8 @@ spec:
             name: webhook
             webhook:
               image:
-                repository: ghcr.io/lexfrei/external-dns-unifios-webhook
-                tag: "0.2.0"
-              # unifios webhook sidecar. Observed steady-state ~37Mi.
+                repository: ghcr.io/lexfrei/external-dns-openwrt-webhook
+                tag: "0.1.0"
               resources:
                 requests:
                   cpu: 25m
@@ -38,15 +37,20 @@ spec:
                 limits:
                   memory: 192Mi
               env:
-                - name: WEBHOOK_UNIFI_API_KEY
+                # Plain HTTP: the router has no TLS certificate, so uhttpd
+                # only listens on port 80.
+                - name: WEBHOOK_OPENWRT_HOST
+                  value: "http://192.168.1.1"
+                - name: WEBHOOK_OPENWRT_USERNAME
                   valueFrom:
                     secretKeyRef:
-                      name: unifi-api-key
-                      key: api-key
-                - name: WEBHOOK_UNIFI_HOST
-                  value: "https://172.16.0.1"
-                - name: WEBHOOK_DEBUG_PPROF_ENABLED
-                  value: "true"
+                      name: openwrt-external-dns
+                      key: username
+                - name: WEBHOOK_OPENWRT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: openwrt-external-dns
+                      key: password
               livenessProbe:
                 httpGet:
                   path: /healthz
@@ -65,10 +69,14 @@ spec:
                   drop:
                     - ALL
           policy: sync
+          # Ownership lives on the router as a uci option on each record;
+          # dnsmasq cannot serve the TXT records the default registry needs.
+          registry: noop
+          domainFilters:
+            - home.lex.la
           sources:
             - gateway-httproute
             - service
-          txtOwnerId: unifi
           extraArgs:
             - --annotation-prefix=internal-dns/
             - --gateway-namespace=kube-system
