@@ -14,6 +14,25 @@
     mode: "0600"
   notify: Apply netplan
 
+- name: Install Wi-Fi client packages
+  ansible.builtin.apt:
+    name:
+      - wpasupplicant
+      - iw
+    state: present
+  when: node_prep_wifi_access_points | length > 0
+
+- name: Deploy netplan Wi-Fi configuration
+  ansible.builtin.template:
+    src: 91-wifi.yaml.j2
+    dest: /etc/netplan/91-wifi.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  when: node_prep_wifi_access_points | length > 0
+  notify: Apply netplan
+
 # The installer-generated file still names ens1, a port that no longer
 # exists, and renders the same route metric as the primary uplink.
 - name: Stop cloud-init from regenerating network config

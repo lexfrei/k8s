@@ -37,6 +37,12 @@ node_prep_apt_cache_valid_time: 3600  # Cache validity in seconds (1 hour)
 node_prep_apt_retries: 3              # Number of retry attempts
 node_prep_apt_retry_delay: 10         # Delay between retries in seconds
 
+# Wi-Fi uplink (storage nodes). Empty list = no Wi-Fi configuration deployed.
+# Entries are {ssid, password}. They live in the gitignored
+# inventory/host_vars/<host>/wifi.yaml, never in tracked files.
+node_prep_wifi_interface: "wls2"
+node_prep_wifi_access_points: []
+
 # Sysctl - Kernel panic settings
 # Converted from Argo Workflows manifests/argo-workflows/workflow-template-new-node-setup.yaml
 node_prep_kernel_panic: 10                    # Reboot after 10 seconds on kernel panic

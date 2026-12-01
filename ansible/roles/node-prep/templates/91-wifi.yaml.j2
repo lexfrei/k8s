@@ -1,0 +1,21 @@
+# Wi-Fi uplink for the storage node.
+# Managed by Ansible (ansible/roles/node-prep/tasks/netplan.yml)
+#
+# The interface is named, not matched: the networkd backend rejects `match:`
+# under `wifis`. The name encodes the PCI slot, so moving the card to another
+# slot needs node_prep_wifi_interface updated.
+#
+# The metric sits above every wired port so a cabled uplink always wins.
+network:
+  version: 2
+  wifis:
+    {{ node_prep_wifi_interface }}:
+      dhcp4: true
+      optional: true
+      dhcp4-overrides:
+        route-metric: 600
+      access-points:
+{% for ap in node_prep_wifi_access_points %}
+        {{ ap.ssid | to_json }}:
+          password: {{ ap.password | to_json }}
+{% endfor %}

@@ -14,3 +14,6 @@ ansible/.vault_pass
 # Claude Code session state
 .claude/scheduled_tasks.lock
 .claude/worktrees/
+
+# Wi-Fi credentials for the node-prep role (machine-local)
+ansible/inventory/host_vars/*/wifi.yaml
