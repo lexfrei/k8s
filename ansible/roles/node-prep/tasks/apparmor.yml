@@ -1,16 +1,19 @@
 ---
-# Ubuntu turns runc's switch into the container profile into a stacked label
-# ("<profile>//&unconfined") when this restriction is on. containerd's default
-# profile only lets a process signal peers carrying the plain profile name,
-# so processes inside one container can no longer signal each other:
-# PostgreSQL fails its checkpoints, Go runtimes lose preemption signals.
-# https://github.com/containerd/containerd/issues/14485
-# Drop this once the bundled containerd carries the profile fix. Containers
-# keep the label they started with, so the change needs a node reboot.
-- name: Allow unconfined processes to switch AppArmor profile without stacking
-  ansible.posix.sysctl:
-    name: kernel.apparmor_restrict_unprivileged_unconfined
-    value: "0"
-    state: present
-    sysctl_file: /etc/sysctl.d/99-k8s-apparmor.conf
-    reload: true
+# See the header of the deployed file for why the node carries its own copy
+# of the container runtime's AppArmor profile.
+- name: Deploy container AppArmor profile with stacked-label rules
+  ansible.builtin.copy:
+    src: cri-containerd.apparmor.d
+    dest: /etc/apparmor.d/cri-containerd.apparmor.d
+    owner: root
+    group: root
+    mode: "0644"
+    validate: apparmor_parser --skip-kernel-load --skip-cache %s
+  register: node_prep_apparmor_profile
+
+# Replacing a loaded profile applies to running tasks at once, so containers
+# do not need a restart.
+- name: Load container AppArmor profile
+  ansible.builtin.command: apparmor_parser --replace /etc/apparmor.d/cri-containerd.apparmor.d
+  when: node_prep_apparmor_profile is changed
+  changed_when: true

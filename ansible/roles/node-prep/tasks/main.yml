@@ -43,14 +43,13 @@
         - sysctl
         - network
 
-    - name: Configure sysctl - AppArmor profile stacking
+    - name: Configure container AppArmor profile
       ansible.builtin.include_tasks:
-        file: sysctl-apparmor.yml
+        file: apparmor.yml
         apply:
           tags:
             - apparmor
       tags:
-        - sysctl
         - apparmor
 
     - name: Configure DNS fallback servers
