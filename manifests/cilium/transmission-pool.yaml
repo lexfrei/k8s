@@ -4,4 +4,4 @@ metadata:
   name: transmission-pool
 spec:
   blocks:
-    - cidr: 172.16.100.252/32
+    - cidr: 192.168.1.252/32

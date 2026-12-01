@@ -8,20 +8,19 @@ k8sServicePort: "7445"
 kubeProxyReplacement: "true"
 kubeProxyReplacementHealthzBindAddr: "0.0.0.0:10256"
 
-# MTU configuration
-mtu: 1500
+# The uplink MTU comes from DHCP: the site router announces 1280 to match
+# its VPN tunnel. Pods must not exceed it, or large packets depend on path
+# MTU discovery working through the tunnel.
+mtu: 1280
 
 # Devices for BPF attachment and direct routing detection.
-# The node is multi-homed. The 172.16.101.4 reservation rides on the SFP+ card
-# (Intel 82599ES, ens3f0, 10G) — the primary uplink; the onboard Broadcom 1G
-# ports (eno1/eno2) are the fallback path. The previous SFP+ card died in
-# firmware flash-recovery and its ports vanished from the system, which is why
-# both NIC families stay listed: whichever uplink is active must carry the BPF
-# datapath and masquerade, otherwise pod egress is not SNATed and upstream
-# DNS/forward traffic times out while host egress keeps working.
-# The wildcards also absorb interface renames — predictable names encode the
-# PCI slot, so the same card is ens2f0 in one slot and ens3f0 in another.
-devices: "eno+,ens+"
+# Whichever uplink is active must carry the BPF datapath and masquerade,
+# otherwise pod egress is not SNATed and upstream DNS/forward traffic times
+# out while host egress keeps working. The node currently uplinks over Wi-Fi
+# (wl+); the wired families stay listed so a cabled uplink works without
+# another change. Wildcards absorb renames — predictable names encode the
+# PCI slot.
+devices: "eno+,ens+,wl+"
 
 # Routing configuration
 # Native routing for better performance on same L2 network

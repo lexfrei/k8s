@@ -9,7 +9,7 @@ spec:
       gateway.networking.k8s.io/gateway-name: cilium-gateway-internal
   ingress:
     - fromCIDR:
-        - 172.16.0.0/12  # Local network range
+        - 192.168.1.0/24  # Local network range
       toPorts:
         - ports:
             - port: "80"

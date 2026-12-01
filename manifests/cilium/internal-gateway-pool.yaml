@@ -4,4 +4,4 @@ metadata:
   name: internal-gateway-pool
 spec:
   blocks:
-    - cidr: "172.16.100.250/32"
+    - cidr: "192.168.1.250/32"

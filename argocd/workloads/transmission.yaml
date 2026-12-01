@@ -44,7 +44,7 @@ spec:
           service:
             torrent:
               annotations:
-                io.cilium/lb-ipam-ips: "172.16.100.252"
+                io.cilium/lb-ipam-ips: "192.168.1.252"
           httpRoute:
             enabled: true
             parentRefs:

@@ -10,7 +10,7 @@ all:
         server:
           hosts:
             k8s-storage-01:
-              ansible_host: 172.16.101.4
+              ansible_host: 192.168.1.246
               # Host-specific entries merged into server_config_yaml via
               # combine() in group_vars/k3s_cluster.yaml. Cluster-wide
               # entries (e.g. secrets-encryption) live there.

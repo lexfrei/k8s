@@ -16,7 +16,7 @@ spec:
     targetRevision: 0.5.0
     helm:
       valuesObject:
-        endpoints: "172.16.101.4:6443"
+        endpoints: "192.168.1.246:6443"
   syncPolicy:
     automated:
       prune: true

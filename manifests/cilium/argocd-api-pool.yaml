@@ -4,4 +4,4 @@ metadata:
   name: argocd-api-pool
 spec:
   blocks:
-    - cidr: "172.16.100.254/32"
+    - cidr: "192.168.1.254/32"

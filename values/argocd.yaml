@@ -103,7 +103,7 @@ server:
   service:
     type: LoadBalancer
     annotations:
-      io.cilium/lb-ipam-ips: "172.16.100.254"
+      io.cilium/lb-ipam-ips: "192.168.1.254"
       internal-dns/hostname: "api.argocd.home.lex.la"
   ingress:
     enabled: false
