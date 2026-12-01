@@ -8,11 +8,6 @@ k8sServicePort: "7445"
 kubeProxyReplacement: "true"
 kubeProxyReplacementHealthzBindAddr: "0.0.0.0:10256"
 
-# The uplink MTU comes from DHCP: the site router announces 1280 to match
-# its VPN tunnel. Pods must not exceed it, or large packets depend on path
-# MTU discovery working through the tunnel.
-mtu: 1280
-
 # Devices for BPF attachment and direct routing detection.
 # Whichever uplink is active must carry the BPF datapath and masquerade,
 # otherwise pod egress is not SNATed and upstream DNS/forward traffic times
