@@ -12,12 +12,12 @@ spec:
     url: blackbox-exporter-prometheus-blackbox-exporter.monitoring.svc:9115
   targets:
     staticConfig:
-      # LAN gateway, then the PPPoE peer, then two public anycast resolvers:
-      # the first failing hop tells whether the loss is local, on the
-      # access link, or further upstream. The peer address is whatever the
-      # BRAS hands out in IPCP and may change after a reconnect.
+      # LAN gateway first, then two public anycast resolvers: a failing
+      # gateway means the loss is local, failing resolvers with a healthy
+      # gateway point upstream. The ISP gateway is not probed: the site
+      # router sends LAN traffic through its VPN tunnel, and the ISP hop
+      # does not answer from there.
       targets:
-        - 172.16.0.1
-        - 80.249.192.1
+        - 192.168.1.1
         - 1.1.1.1
         - 8.8.8.8

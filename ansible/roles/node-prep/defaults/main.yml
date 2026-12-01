@@ -66,7 +66,7 @@ node_prep_vm_overcommit_memory: 0            # Heuristic overcommit
 
 # DNS configuration (systemd-resolved)
 # Converted from Argo Workflows
-node_prep_dns_primary: "172.16.0.1"          # Primary DNS server
+node_prep_dns_primary: "192.168.1.1"         # Primary DNS server
 node_prep_dns_fallback: "8.8.8.8 1.1.1.1"   # Fallback DNS servers
 
 # DNS timeouts and caching
@@ -92,7 +92,7 @@ node_prep_watchdog_timeout: 60               # Hardware timeout: 60s (bcm2835_wd
 node_prep_watchdog_interval: 15              # Heartbeat and ping check every 15 seconds
 node_prep_watchdog_realtime: "yes"
 node_prep_watchdog_priority: 1
-node_prep_watchdog_ping_target: "172.16.0.1" # Gateway to ping
+node_prep_watchdog_ping_target: "192.168.1.1" # Gateway to ping
 node_prep_watchdog_retry_timeout: 60         # Trigger repair after 60 seconds of ping failure
 node_prep_watchdog_repair_binary: "/usr/local/bin/watchdog-network-repair.sh"
 node_prep_watchdog_repair_timeout: 30        # Seconds for repair script to complete
