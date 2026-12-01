@@ -345,3 +345,17 @@
   tags:
     - sysctl
     - network
+
+# The wired uplink keeps its address and routes across a carrier loss
+# (netplan ignore-carrier + critical). Those routes outrank the Wi-Fi ones by
+# metric, so without this the node keeps sending into the unplugged port.
+- name: Skip routes over links without carrier
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.all.ignore_routes_with_linkdown
+    value: "1"
+    state: present
+    sysctl_file: /etc/sysctl.d/99-k8s-network.conf
+    reload: true
+  tags:
+    - sysctl
+    - network
