@@ -104,3 +104,6 @@ systemd_dir: "/etc/systemd/system"
 
 # Important: Cilium CNI is deployed via ArgoCD, not during K3s installation
 # flannel-backend=none disables default Flannel CNI
+
+# Keep /etc/rancher/k3s/config.yaml root-only: it carries the cluster token.
+k3s_server_config_mode: "0600"
