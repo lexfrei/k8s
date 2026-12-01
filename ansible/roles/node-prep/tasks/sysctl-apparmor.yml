@@ -1,0 +1,16 @@
+---
+# Ubuntu turns runc's switch into the container profile into a stacked label
+# ("<profile>//&unconfined") when this restriction is on. containerd's default
+# profile only lets a process signal peers carrying the plain profile name,
+# so processes inside one container can no longer signal each other:
+# PostgreSQL fails its checkpoints, Go runtimes lose preemption signals.
+# https://github.com/containerd/containerd/issues/14485
+# Drop this once the bundled containerd carries the profile fix. Containers
+# keep the label they started with, so the change needs a node reboot.
+- name: Allow unconfined processes to switch AppArmor profile without stacking
+  ansible.posix.sysctl:
+    name: kernel.apparmor_restrict_unprivileged_unconfined
+    value: "0"
+    state: present
+    sysctl_file: /etc/sysctl.d/99-k8s-apparmor.conf
+    reload: true
