@@ -32,10 +32,13 @@ spec:
             limits:
               memory: 128Mi
           cloudflare:
-            # Local mode keeps the tunnel ingress here, next to the rest of
-            # the in-cluster routing. The classic credentials.json (TunnelID
-            # + TunnelSecret + AccountTag) lives in OpenBao and is synced to
-            # the node-ssh-tunnel-credentials Secret by ExternalSecret.
+            # The tunnel is remotely managed on the Cloudflare side: the edge
+            # pushes its own ingress to the connector and that copy replaces
+            # the one below. The effective ingress is declared in the
+            # infrastructure repository (node_ssh_tunnel.tf); keep both in
+            # step. The classic credentials.json (TunnelID + TunnelSecret +
+            # AccountTag) lives in OpenBao and is synced to the
+            # node-ssh-tunnel-credentials Secret by ExternalSecret.
             mode: local
             tunnelName: node-ssh
             tunnelId: ca2a41b6-a239-45be-92f1-ec3c58751916
