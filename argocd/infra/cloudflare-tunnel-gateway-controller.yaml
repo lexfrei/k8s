@@ -36,6 +36,12 @@ spec:
               tag: rc-f84cd4d9
             tunnelTokenSecretRef:
               name: "cloudflare-tunnel-token"
+            # QUIC handshakes to the edge time out on the current uplink
+            # (UDP through the site router's VPN tunnel), while TCP 7844
+            # connects. With "auto" the proxy keeps returning to QUIC and
+            # the public hostnames flap.
+            tunnel:
+              protocol: http2
     - path: manifests/cloudflare-tunnel-gateway-controller
       repoURL: https://github.com/lexfrei/k8s.git
       targetRevision: HEAD

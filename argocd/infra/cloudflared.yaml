@@ -18,6 +18,10 @@ spec:
       helm:
         valuesObject:
           replicaCount: 1
+          # QUIC handshakes to the edge time out on the current uplink, and
+          # the liveness probe kills the pod before cloudflared falls back
+          # to HTTP/2 on its own.
+          protocol: http2
           # Requests lift cloudflared out of BestEffort QoS — it carries the
           # public tunnel + node SSH backdoor, so it should not be first to
           # be evicted under node pressure.
