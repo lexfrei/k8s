@@ -33,6 +33,25 @@
   when: node_prep_wifi_access_points | length > 0
   notify: Apply netplan
 
+# Power save lets the card doze between beacons: on a server uplink that
+# shows up as latency spikes and TCP retransmits. netplan has no key for it
+# on the networkd backend, so it is set when the interface appears.
+- name: Disable Wi-Fi power save on interface add
+  ansible.builtin.copy:
+    dest: /etc/udev/rules.d/81-wifi-powersave-off.rules
+    content: |
+      ACTION=="add", SUBSYSTEM=="net", KERNEL=="wl*", RUN+="/usr/sbin/iw dev %k set power_save off"
+    owner: root
+    group: root
+    mode: "0644"
+  when: node_prep_wifi_access_points | length > 0
+  register: node_prep_wifi_powersave_rule
+
+- name: Disable Wi-Fi power save on the running interface
+  ansible.builtin.command: "iw dev {{ node_prep_wifi_interface }} set power_save off"
+  when: node_prep_wifi_powersave_rule is changed
+  changed_when: true
+
 # The installer-generated file still names ens1, a port that no longer
 # exists, and renders the same route metric as the primary uplink.
 - name: Stop cloud-init from regenerating network config
