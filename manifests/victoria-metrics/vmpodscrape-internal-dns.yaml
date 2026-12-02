@@ -1,0 +1,18 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: internal-dns
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - internal-dns
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: internal-dns
+      app.kubernetes.io/name: external-dns
+  podMetricsEndpoints:
+    - port: http
+      interval: 30s
+    - port: http-webhook
+      interval: 30s
