@@ -19,6 +19,11 @@ spec:
         prometheus:
           monitor:
             enabled: true
+            # Without this the scrape overwrites namespace, pod and container
+            # on every series with those of kube-state-metrics itself and
+            # moves the real ones to exported_*, so a rule grouping by pod
+            # blames this pod for everything.
+            honorLabels: true
         # Requests lift kube-state-metrics out of BestEffort QoS.
         resources:
           requests:
