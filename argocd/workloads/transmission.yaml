@@ -13,13 +13,21 @@ spec:
   sources:
     - chart: transmission
       repoURL: ghcr.io/lexfrei/charts
-      targetRevision: 1.8.1
+      targetRevision: 1.9.0
       helm:
         valuesObject:
           podSecurityContext:
             fsGroup: 1000
             fsGroupChangePolicy: OnRootMismatch
           terminationGracePeriodSeconds: 120
+          # Local Peer Discovery is multicast with TTL 1 and never leaves the
+          # pod network. Every client on this LAN shares one public address,
+          # so DHT and trackers cannot connect them to each other either;
+          # LPD from the host network is the only way local peers find this
+          # one. The web UI on the node address is intended: the LAN is
+          # trusted.
+          hostNetwork: true
+          dnsPolicy: ClusterFirstWithHostNet
           env:
             S6_KILL_FINISH_MAXTIME: "90000"
           livenessProbe: null
