@@ -12,6 +12,12 @@ network:
     {{ node_prep_wifi_interface }}:
       dhcp4: true
       optional: true
+      # The access point is the site router: its reboot is a carrier loss
+      # here. Without these two networkd drops the lease at once and the
+      # node is left without its address until the router is back, which
+      # fails kubelet probes and restarts pods across the cluster.
+      ignore-carrier: true
+      critical: true
       dhcp4-overrides:
         route-metric: 600
       access-points:
