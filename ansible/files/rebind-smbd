@@ -24,7 +24,7 @@ set -eu
 # loopback, the Cilium pod-CIDR host interfaces and other virtual churn.
 # From the timer: IFACE is unset, so check unconditionally.
 case "${IFACE-}" in
-    ""|eno*|ens*) ;;
+    ""|eno*|ens*|wl*) ;;
     *) exit 0 ;;
 esac
 
@@ -36,7 +36,7 @@ fi
 
 # Nothing to bind to yet? Leave smbd alone — restarting now would just
 # reproduce the bad bind and, from the timer, spin in a restart loop.
-if ! ip -4 -brief addr show 2>/dev/null | grep -E '^(eno|ens)' \
+if ! ip -4 -brief addr show 2>/dev/null | grep -E '^(eno|ens|wl)' \
         | grep -qvE '\s(127\.|169\.254\.)'; then
     exit 0
 fi
