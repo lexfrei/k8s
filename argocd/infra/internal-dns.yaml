@@ -16,6 +16,7 @@ spec:
       chart: external-dns
       helm:
         valuesObject:
+          terminationGracePeriodSeconds: 160
           # external-dns main container. No CPU limit (avoid throttling);
           # memory limit generous over observed steady-state (~17Mi).
           resources:
@@ -29,7 +30,7 @@ spec:
             webhook:
               image:
                 repository: ghcr.io/lexfrei/external-dns-openwrt-webhook
-                tag: "0.1.0@sha256:0e60e20f8617c0a01fb53902a7686c8223155d14b8f76816ad3e8d9bafd64d7a"
+                tag: "0.1.1@sha256:14a3a9ef745b8bd5be97d48c81f7a5b8f7b7d2213cac82c330d9d20dc0b53d9e"
               resources:
                 requests:
                   cpu: 25m
@@ -58,6 +59,7 @@ spec:
                 initialDelaySeconds: 10
                 periodSeconds: 10
               readinessProbe:
+                timeoutSeconds: 10
                 httpGet:
                   path: /readyz
                   port: 8080
