@@ -13,6 +13,18 @@ metadata:
   name: loki-rules
   namespace: monitoring
 data:
+  apparmor.yaml: |
+    groups:
+      - name: apparmor
+        interval: 30s
+        rules:
+          - alert: AppArmorDenied
+            expr: sum by (HOSTNAME, profile, operation) (count_over_time({job="systemd-journal"} | json | TRANSPORT="kernel" | line_format "{{.MESSAGE}}" |= `apparmor="DENIED"` | logfmt | __error__="" [5m])) > 0
+            labels:
+              severity: warning
+            annotations:
+              summary: 'AppArmor denied {{ $labels.operation }} for {{ $labels.profile }} on {{ $labels.HOSTNAME }}'
+              description: 'Inspect kernel audit messages in Loki; {{ $value }} denials in the last five minutes.'
   ilo.yaml: |
     groups:
       - name: ilo-syslog

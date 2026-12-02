@@ -1,0 +1,59 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: applications
+  namespace: monitoring
+spec:
+  groups:
+    - name: workload-health
+      rules:
+        - alert: PodNotReady
+          expr: >-
+            (max by (namespace, pod) (kube_pod_status_ready{condition="true"}) == 0)
+            and on(namespace, pod)
+            (max by (namespace, pod) (kube_pod_status_phase{phase=~"Pending|Running|Unknown"}) == 1)
+            unless on(namespace, pod) kube_pod_deletion_timestamp
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'Pod {{ $labels.namespace }}/{{ $labels.pod }} has been unready for 15 minutes'
+        - alert: ContainerCrashLooping
+          expr: >-
+            max by (namespace, pod, container) (kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"}) == 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'Container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }} is crash-looping'
+        - alert: ContainerRestartsHigh
+          expr: >-
+            max by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total[15m])) >= 5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'Container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }} restarted at least five times in 15 minutes'
+    - name: gitops-health
+      rules:
+        - alert: ArgoCDApplicationUnhealthy
+          expr: argocd_app_info{health_status!="Healthy"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'ArgoCD application {{ $labels.name }} has been {{ $labels.health_status }} for 15 minutes'
+        - alert: ArgoCDApplicationOutOfSync
+          expr: argocd_app_info{sync_status!="Synced"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'ArgoCD application {{ $labels.name }} has been {{ $labels.sync_status }} for 15 minutes'
+        - alert: ArgoCDApplicationMetricsMissing
+          expr: absent(argocd_app_info)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'ArgoCD application metrics have been missing for 10 minutes'

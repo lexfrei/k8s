@@ -62,6 +62,12 @@ configs:
         - ProviderConfigUsage
     resource.customizations: ""
 controller:
+  metrics:
+    enabled: true
+    service:
+      labels:
+        monitoring-target: argocd-controller
+      portName: metrics
   resources:
     requests:
       cpu: 100m
