@@ -37,6 +37,10 @@ spec:
               containerPort: 5142
               protocol: UDP
               name: syslog-udr7
+            - port: 5143
+              containerPort: 5143
+              protocol: UDP
+              name: syslog-openwrt
 
           config:
             service: |
@@ -94,6 +98,14 @@ spec:
                   Parser syslog-rfc3164-unifi
                   Tag udr7
 
+              [INPUT]
+                  Name syslog
+                  Mode udp
+                  Listen 0.0.0.0
+                  Port 5143
+                  Parser syslog-rfc3164-unifi
+                  Tag openwrt
+
             filters: |
               [FILTER]
                   Name grep
@@ -135,6 +147,16 @@ spec:
                   host loki.monitoring.svc
                   port 3100
                   labels job=udr7-syslog
+                  label_keys $ident
+                  line_format json
+                  auto_kubernetes_labels off
+
+              [OUTPUT]
+                  Name loki
+                  Match openwrt
+                  host loki.monitoring.svc
+                  port 3100
+                  labels job=openwrt-syslog
                   label_keys $ident
                   line_format json
                   auto_kubernetes_labels off
