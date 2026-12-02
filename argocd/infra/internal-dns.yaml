@@ -29,7 +29,7 @@ spec:
             webhook:
               image:
                 repository: ghcr.io/lexfrei/external-dns-openwrt-webhook
-                tag: "0.1.0"
+                tag: "0.1.0@sha256:0e60e20f8617c0a01fb53902a7686c8223155d14b8f76816ad3e8d9bafd64d7a"
               resources:
                 requests:
                   cpu: 25m
@@ -80,6 +80,8 @@ spec:
           extraArgs:
             - --annotation-prefix=internal-dns/
             - --gateway-namespace=kube-system
+            - --webhook-provider-read-timeout=60s
+            - --webhook-provider-write-timeout=60s
           logLevel: info
           logFormat: json
     - path: manifests/internal-dns
