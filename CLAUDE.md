@@ -125,9 +125,9 @@ Argo Workflows and Argo Events are not deployed; their Application definitions a
     - Automatic HTTP→HTTPS redirect (301) via dedicated HTTPRoute
   - TLS certificates automatically managed by cert-manager via Gateway API integration
   - Supports wildcard certificates for *.lex.la, *.home.lex.la, *.k8s.home.lex.la, *.sviridk.in
-- **External DNS**: Cloudflare external-dns is active; internal-dns is disabled
+- **External DNS**: two external-dns instances, both on the upstream chart
   - `external-dns` (Cloudflare provider, `kube-system`): publishes hostnames of HTTPRoutes attached to the `cloudflare-tunnel` Gateway plus `DNSEndpoint` CRDs; a resource is only picked up when it carries `external-dns.kubernetes.io/cloudflare-proxied: "true"` (the `--annotation-filter`). Since v0.22.0 the annotation prefix is `external-dns.kubernetes.io/` with no fallback to the old alpha prefix
-  - `internal-dns` is in `argocd-disabled/internal-dns.yaml` pending a new OpenWrt webhook; do not enable the UniFi provider for this router
+  - `internal-dns` (OpenWrt webhook provider, `internal-dns` namespace): publishes `home.lex.la` names into the router's dnsmasq over ubus, from HTTPRoutes on the internal Gateway and from Services annotated with `internal-dns/hostname` (`--annotation-prefix=internal-dns/`). Ownership is a uci option on each record, so the TXT registry is off (`registry: noop`). Names it does not publish fall through to the router wildcard → 192.168.1.250
   - Internal DNS is served by OpenWrt at `192.168.1.1`; CoreDNS forwards `home.lex.la` there exclusively
 - **Cluster domain**: `k8s.home.lex.la` (configured in K3s and CoreDNS)
 - **Hubble**: Relay and UI are not deployed (`hubble.relay.enabled: false`, `hubble.ui.enabled: false`). The agent-side Hubble facility remains enabled in `values/cilium.yaml`; there is no Hubble web UI or Relay LoadBalancer.
@@ -403,7 +403,7 @@ Move ArgoCD Application manifest from `argocd/CATEGORY/` to `argocd-disabled/`
   - **WebUI**: https://argocd.home.lex.la (via Gateway API with TLS termination)
   - **CLI/gRPC**: api.argocd.home.lex.la:443 (via dedicated LoadBalancer 192.168.1.254, plaintext)
   - Gateway uses HTTP/1.1 (breaks gRPC), LoadBalancer allows direct cmux access for CLI
-- ArgoCD LoadBalancer uses dedicated IP pool `argocd-api-pool`; internal-dns automation is disabled
+- ArgoCD LoadBalancer uses dedicated IP pool `argocd-api-pool`; `api.argocd.home.lex.la` is published by internal-dns
 - **ZFS Storage**: k8s-storage-01 (192.168.1.246) provides local ZFS storage via OpenEBS ZFS LocalPV
   - StorageClass `zfs-localpv`: native ZFS datasets, compression, thin provisioning
   - Static PVs for existing datasets: pool/lex, pool/dump, pool/transmission, pool/papermc-data
