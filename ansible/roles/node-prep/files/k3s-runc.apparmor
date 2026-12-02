@@ -1,0 +1,23 @@
+# Managed by Ansible (ansible/roles/node-prep/tasks/apparmor.yml)
+#
+# Gives the container runtime a name instead of the label "unconfined", the
+# same way the distribution profile does for /usr/bin/runc. k3s runs its own
+# runc from its data directory, which that profile does not cover. A runtime
+# left "unconfined" has its switch into the container profile converted to a
+# stack by kernel.apparmor_restrict_unprivileged_unconfined, and every
+# container task then carries "<container profile>//&unconfined": peers
+# cannot signal each other, and host profiles attached by path land on
+# binaries inside containers.
+#
+# The profile keeps the name "runc" because the container profile allows
+# signals from that peer. It replaces the distribution file, which is
+# disabled so the two definitions do not collide.
+abi <abi/5.0>,
+include <tunables/global>
+
+profile runc /{usr/{bin,sbin},var/lib/rancher/k3s/data/*/bin}/runc flags=(unconfined) {
+  userns,
+  @{exec_path} mr,
+
+  include if exists <local/runc>
+}

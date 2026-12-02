@@ -1,4 +1,37 @@
 ---
+# The distribution's runc profile and ours define the same profile name, so
+# the stock file is taken out of the boot-time load before ours goes in.
+- name: Create the AppArmor disable directory
+  ansible.builtin.file:
+    path: /etc/apparmor.d/disable
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Disable the distribution runc profile
+  ansible.builtin.file:
+    src: /etc/apparmor.d/runc
+    dest: /etc/apparmor.d/disable/runc
+    state: link
+
+- name: Deploy the runc profile that covers the k3s runtime path
+  ansible.builtin.copy:
+    src: k3s-runc.apparmor
+    dest: /etc/apparmor.d/k3s-runc
+    owner: root
+    group: root
+    mode: "0644"
+    validate: apparmor_parser --skip-kernel-load --skip-cache %s
+  register: node_prep_apparmor_runc
+
+# Replacing by name also updates the definition the stock file loaded.
+# Containers pick the new label up when they are next started.
+- name: Load the runc profile
+  ansible.builtin.command: apparmor_parser --replace /etc/apparmor.d/k3s-runc
+  when: node_prep_apparmor_runc is changed
+  changed_when: true
+
 # See the header of the deployed file for why the node carries its own copy
 # of the container runtime's AppArmor profile.
 - name: Deploy container AppArmor profile with stacked-label rules
@@ -25,14 +58,6 @@
 # containers at the same path; the transmission one confines the daemon to
 # the host package's directories, so the containerised daemon cannot read
 # its own config volume and silently starts with defaults.
-- name: Create the AppArmor disable directory
-  ansible.builtin.file:
-    path: /etc/apparmor.d/disable
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
-
 - name: Disable host AppArmor profiles that capture containerised binaries
   ansible.builtin.file:
     src: "/etc/apparmor.d/{{ item }}"
