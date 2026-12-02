@@ -47,6 +47,7 @@ node_prep_wifi_access_points: []
 # because they attach by path to binaries that only run in containers here.
 node_prep_apparmor_disabled_profiles:
   - transmission
+  - hostname
 
 # Sysctl - Kernel panic settings
 # Converted from Argo Workflows manifests/argo-workflows/workflow-template-new-node-setup.yaml
