@@ -1,0 +1,18 @@
+# End-to-end canary for internal-dns: a name with a target that differs from
+# the router wildcard, so a blackbox DNS probe can tell a published record
+# from the fallback. The address is from a documentation range and is never
+# contacted.
+apiVersion: v1
+kind: Service
+metadata:
+  name: canary-edns
+  namespace: internal-dns
+  annotations:
+    internal-dns/hostname: canary-edns.home.lex.la
+    internal-dns/target: 192.0.2.53
+spec:
+  clusterIP: None
+  ports:
+    - name: placeholder
+      port: 53
+      protocol: UDP

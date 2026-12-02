@@ -37,6 +37,18 @@ spec:
             severity: warning
           annotations:
             summary: 'Router DNS operation {{ $labels.operation }} failed {{ $value | printf "%.0f" }} time(s) in 15 minutes'
+        - alert: InternalDNSCanaryRecordMissing
+          expr: probe_success{job="internal-dns-canary"} == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: The router no longer answers the internal-dns canary with its own address
+            description: >-
+              canary-edns.home.lex.la should resolve to 192.0.2.53 on the
+              router. A different answer means the records written by
+              internal-dns are gone, for example after the router was
+              reflashed, even though the controller reports healthy syncs.
         - alert: InternalDNSMetricsMissing
           expr: absent(external_dns_controller_last_sync_timestamp_seconds{namespace="internal-dns"})
           for: 10m

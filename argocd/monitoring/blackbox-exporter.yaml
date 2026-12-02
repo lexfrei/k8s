@@ -23,6 +23,20 @@ spec:
                 timeout: 5s
                 icmp:
                   preferred_ip_protocol: ip4
+              # Asks the site router for the internal-dns canary and accepts
+              # only its own address. Any other answer means the record is
+              # gone and the name fell back to the router wildcard.
+              dns_internal_canary:
+                prober: dns
+                timeout: 5s
+                dns:
+                  transport_protocol: udp
+                  preferred_ip_protocol: ip4
+                  query_name: canary-edns.home.lex.la
+                  query_type: A
+                  validate_answer_rrs:
+                    fail_if_not_matches_regexp:
+                      - 'canary-edns\.home\.lex\.la\.\s+\d+\s+IN\s+A\s+192\.0\.2\.53'
           resources:
             requests:
               cpu: 20m
