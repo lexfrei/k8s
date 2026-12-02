@@ -32,43 +32,29 @@
   when: node_prep_apparmor_runc is changed
   changed_when: true
 
-# See the header of the deployed file for why the node carries its own copy
-# of the container runtime's AppArmor profile.
-- name: Deploy container AppArmor profile with stacked-label rules
-  ansible.builtin.copy:
-    src: cri-containerd.apparmor.d
-    dest: /etc/apparmor.d/cri-containerd.apparmor.d
-    owner: root
-    group: root
-    mode: "0644"
-    validate: apparmor_parser --skip-kernel-load --skip-cache %s
-  register: node_prep_apparmor_profile
-
-# Replacing a loaded profile applies to running tasks at once, so containers
-# do not need a restart.
-- name: Load container AppArmor profile
-  ansible.builtin.command: apparmor_parser --replace /etc/apparmor.d/cri-containerd.apparmor.d
-  when: node_prep_apparmor_profile is changed
-  changed_when: true
-
-# While the unprivileged-unconfined restriction is on, an exec inside a
-# container is matched against the host's path-attached profiles and the
-# match is stacked onto the container profile. The distribution ships
-# profiles for software that is not installed on the node but does run in
-# containers at the same path; the transmission one confines the daemon to
-# the host package's directories, so the containerised daemon cannot read
-# its own config volume and silently starts with defaults.
-- name: Disable host AppArmor profiles that capture containerised binaries
+# With the runtime named, containers no longer get a stacked label, so the
+# earlier measures against its effects go away: a private copy of the
+# container profile with rules for stacked peers, and distribution profiles
+# that had been switched off because they landed on container binaries.
+# The container profile stays loaded until the next boot, when the runtime
+# generates its own again.
+- name: Remove the private copy of the container profile
   ansible.builtin.file:
-    src: "/etc/apparmor.d/{{ item }}"
-    dest: "/etc/apparmor.d/disable/{{ item }}"
-    state: link
-  loop: "{{ node_prep_apparmor_disabled_profiles }}"
-  register: node_prep_apparmor_disabled
+    path: /etc/apparmor.d/cri-containerd.apparmor.d
+    state: absent
 
-- name: Unload disabled host AppArmor profiles
-  ansible.builtin.command: "apparmor_parser --remove /etc/apparmor.d/{{ item.item }}"
-  loop: "{{ node_prep_apparmor_disabled.results }}"
+- name: Re-enable distribution profiles that had been switched off
+  ansible.builtin.file:
+    path: "/etc/apparmor.d/disable/{{ item }}"
+    state: absent
+  loop:
+    - transmission
+    - hostname
+  register: node_prep_apparmor_reenabled
+
+- name: Load re-enabled distribution profiles
+  ansible.builtin.command: "apparmor_parser --replace /etc/apparmor.d/{{ item.item }}"
+  loop: "{{ node_prep_apparmor_reenabled.results }}"
   loop_control:
     label: "{{ item.item }}"
   when: item is changed
