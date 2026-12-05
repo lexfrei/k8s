@@ -33,7 +33,7 @@ spec:
         # split users/groups into separate dirs so bootstrap.sh's group loader
         # never sees a user file. Plaintext lives only in this emptyDir.
         - name: render
-          image: lldap/lldap:v0.6.3
+          image: lldap/lldap:v0.6.4
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c"]
           args:
@@ -61,7 +61,7 @@ spec:
               type: RuntimeDefault
       containers:
         - name: bootstrap
-          image: lldap/lldap:v0.6.3
+          image: lldap/lldap:v0.6.4
           imagePullPolicy: IfNotPresent
           command: ["/app/bootstrap.sh"]
           env:
