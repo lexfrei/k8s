@@ -18,8 +18,17 @@ network:
       # fails kubelet probes and restarts pods across the cluster.
       ignore-carrier: true
       critical: true
+      # The default route is static, not taken from the lease. wpa_supplicant
+      # sets the interface down when it stops, the kernel drops every route
+      # through it, and with the lease kept networkd has no reason to ask DHCP
+      # again: a restart of the supplicant alone left the node without a
+      # default route. networkd puts static routes back when the link is up.
       dhcp4-overrides:
-        route-metric: 600
+        use-routes: false
+      routes:
+        - to: default
+          via: {{ node_prep_wifi_gateway }}
+          metric: 600
       access-points:
 {% for ap in node_prep_wifi_access_points %}
         {{ ap.ssid | to_json }}:
