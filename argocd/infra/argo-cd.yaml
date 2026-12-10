@@ -12,7 +12,7 @@ spec:
     server: "https://kubernetes.default.svc"
   sources:
     - repoURL: "https://argoproj.github.io/argo-helm"
-      targetRevision: "10.20.6"
+      targetRevision: "10.20.9"
       chart: argo-cd
       helm:
         valueFiles:
