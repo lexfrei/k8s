@@ -15,6 +15,9 @@ spec:
       targetRevision: "0.11.23"
       chart: authelia
       helm:
+        # The chart schema references definitions over HTTPS. Helm 4.3.3
+        # rejects external $ref values; remove this once the chart embeds them.
+        skipSchemaValidation: true
         valuesObject:
           pod:
             kind: Deployment
