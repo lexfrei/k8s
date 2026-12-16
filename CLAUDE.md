@@ -99,6 +99,10 @@ Argo Workflows and Argo Events are not deployed; their Application definitions a
   - Ansible manages network configuration; Wi-Fi credentials are in gitignored host vars, not public manifests
   - K3s `node-ip`, the extractedprism bootstrap endpoint, and the Ansible inventory/API endpoint must agree on `192.168.1.246`
   - Cilium `devices: "eno+,ens+,wl+"` includes the Wi-Fi uplink for BPF attachment and egress masquerading
+  - The default route is static (`node_prep_wifi_gateway`), not taken from the DHCP lease: a lease route is lost for good when `wpa_supplicant` restarts on its own
+- **Egress**: the router sends LAN traffic through a VPN (`awg0`) whose exit drops BitTorrent
+  - Transmission binds to `192.168.1.253/32` (`node_prep_wifi_torrent_address`, set on `wls2` by Ansible); the router marks that source and routes it straight to the WAN (router config lives in the `piwrt` repository)
+  - The node's own traffic and pod egress keep the DHCP address and go through the VPN
 - **extractedprism**: Per-node TCP load balancer on `127.0.0.1:7445`
   - DaemonSet with hostNetwork, static bootstrap endpoint `192.168.1.246:6443` + dynamic EndpointSlice discovery
   - Cilium k8sServiceHost points to extractedprism (`127.0.0.1:7445`) instead of direct apiserver IP
