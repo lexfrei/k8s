@@ -30,6 +30,30 @@ spec:
           dnsPolicy: ClusterFirstWithHostNet
           env:
             S6_KILL_FINISH_MAXTIME: "90000"
+          # The VPN exit drops BitTorrent, so peers and trackers go out from
+          # the node's torrent address, which the router sends to the WAN.
+          # settings.json lives on the config volume and the chart cannot set
+          # this key, hence the edit before every start.
+          initContainers:
+            - name: bind-address
+              image: busybox:1.38
+              command:
+                - sh
+                - -c
+                - >-
+                  sed -i 's/"bind-address-ipv4": *"[^"]*"/"bind-address-ipv4": "192.168.1.253"/' /config/settings.json &&
+                  grep -q '"bind-address-ipv4": "192.168.1.253"' /config/settings.json
+              securityContext:
+                runAsUser: 1000
+                runAsGroup: 1000
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: config
+                  mountPath: /config
           livenessProbe: null
           readinessProbe: null
           resources:
