@@ -32,17 +32,28 @@ spec:
             S6_KILL_FINISH_MAXTIME: "90000"
           # The VPN exit drops BitTorrent, so peers and trackers go out from
           # the node's torrent address, which the router sends to the WAN.
+          # The router forwards a fixed WAN port to that address and runs no
+          # NAT-PMP or UPnP, so the peer port is pinned and port mapping is off.
           # settings.json lives on the config volume and the chart cannot set
-          # this key, hence the edit before every start.
+          # these keys, hence the edit before every start.
           initContainers:
-            - name: bind-address
+            - name: network-settings
               image: busybox:1.38
               command:
                 - sh
-                - -c
-                - >-
-                  sed -i 's/"bind-address-ipv4": *"[^"]*"/"bind-address-ipv4": "192.168.1.253"/' /config/settings.json &&
-                  grep -q '"bind-address-ipv4": "192.168.1.253"' /config/settings.json
+                - -ec
+                - |
+                  f=/config/settings.json
+                  sed -E -i \
+                    -e 's/"bind-address-ipv4": *"[^"]*"/"bind-address-ipv4": "192.168.1.253"/' \
+                    -e 's/"peer-port": *[0-9]+/"peer-port": 51413/' \
+                    -e 's/"peer-port-random-on-start": *(true|false)/"peer-port-random-on-start": false/' \
+                    -e 's/"port-forwarding-enabled": *(true|false)/"port-forwarding-enabled": false/' \
+                    "$f"
+                  grep -q '"bind-address-ipv4": "192.168.1.253"' "$f"
+                  grep -q '"peer-port": 51413' "$f"
+                  grep -q '"peer-port-random-on-start": false' "$f"
+                  grep -q '"port-forwarding-enabled": false' "$f"
               securityContext:
                 runAsUser: 1000
                 runAsGroup: 1000
