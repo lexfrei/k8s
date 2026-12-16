@@ -43,6 +43,7 @@ node_prep_apt_retry_delay: 10         # Delay between retries in seconds
 node_prep_wifi_interface: "wls2"
 node_prep_wifi_access_points: []
 node_prep_wifi_gateway: "192.168.1.1"
+node_prep_wifi_torrent_address: "192.168.1.253"
 
 # Sysctl - Kernel panic settings
 # Converted from Argo Workflows manifests/argo-workflows/workflow-template-new-node-setup.yaml

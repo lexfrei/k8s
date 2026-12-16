@@ -29,6 +29,14 @@ network:
         - to: default
           via: {{ node_prep_wifi_gateway }}
           metric: 600
+{% if node_prep_wifi_torrent_address %}
+      # Transmission binds to this address, and the router sends traffic from
+      # it to the WAN instead of the VPN, whose exit drops BitTorrent. As a
+      # /32 it never becomes the subnet's primary address, so the node's own
+      # traffic still leaves from the DHCP address.
+      addresses:
+        - {{ node_prep_wifi_torrent_address }}/32
+{% endif %}
       access-points:
 {% for ap in node_prep_wifi_access_points %}
         {{ ap.ssid | to_json }}:
