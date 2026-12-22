@@ -48,41 +48,6 @@
   when: node_prep_apparmor_privileged is changed
   changed_when: true
 
-# Privileged containers run without a container profile, so host profiles
-# attach by path to the same programs inside them. The overrides add what
-# those programs meet there and never on the host itself:
-# - systemd-detect-virt: PID 1 carries the runtime's label, not "unconfined".
-# - lsblk: where udev cannot answer it probes devices itself, loop devices
-#   and real nodes under /dev/mapper included. The capability check comes from that
-#   probing; output does not depend on it, so it is refused without a log.
-- name: Extend host profiles that attach inside privileged containers
-  ansible.builtin.copy:
-    content: "{{ item.rules }}"
-    dest: "/etc/apparmor.d/local/{{ item.profile }}"
-    owner: root
-    group: root
-    mode: "0644"
-  loop:
-    - profile: systemd-detect-virt
-      rules: |
-        ptrace read peer=runc,
-    - profile: lsblk
-      rules: |
-        /dev/loop[0-9]* r,
-        /dev/mapper/* r,
-        deny capability sys_rawio,
-  loop_control:
-    label: "{{ item.profile }}"
-  register: node_prep_apparmor_overrides
-
-- name: Load the extended host profiles
-  ansible.builtin.command: "apparmor_parser --replace /etc/apparmor.d/{{ item.item.profile }}"
-  loop: "{{ node_prep_apparmor_overrides.results }}"
-  loop_control:
-    label: "{{ item.item.profile }}"
-  when: item is changed
-  changed_when: true
-
 # With the runtime named, containers no longer get a stacked label, so the
 # earlier measures against its effects go away: a private copy of the
 # container profile with rules for stacked peers, and distribution profiles
