@@ -32,6 +32,25 @@
   when: node_prep_apparmor_runc is changed
   changed_when: true
 
+# Processes of privileged containers inherit the runtime's label, "runc"
+# instead of "unconfined". The host profile attaches by path to this program
+# inside such containers too, and lets it read PID 1 only when that is
+# unconfined.
+- name: Let systemd-detect-virt read PID 1 of privileged containers
+  ansible.builtin.copy:
+    content: |
+      ptrace read peer=runc,
+    dest: /etc/apparmor.d/local/systemd-detect-virt
+    owner: root
+    group: root
+    mode: "0644"
+  register: node_prep_apparmor_detect_virt
+
+- name: Load the systemd-detect-virt profile
+  ansible.builtin.command: apparmor_parser --replace /etc/apparmor.d/systemd-detect-virt
+  when: node_prep_apparmor_detect_virt is changed
+  changed_when: true
+
 # With the runtime named, containers no longer get a stacked label, so the
 # earlier measures against its effects go away: a private copy of the
 # container profile with rules for stacked peers, and distribution profiles
