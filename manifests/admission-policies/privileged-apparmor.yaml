@@ -1,0 +1,74 @@
+# Gives privileged containers the node's "privileged-container" AppArmor
+# profile instead of none, which keeps host profiles off the programs they run.
+# The profile is loaded by Ansible (role node-prep); a pod that asks for it on
+# a node without it does not start.
+#
+# A profile set in the pod or container wins. kube-system and openebs are left
+# out: the network and the storage must come up whatever happens to the profile.
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: privileged-apparmor-profile
+spec:
+  failurePolicy: Ignore
+  reinvocationPolicy: Never
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - openebs
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["pods"]
+  matchConditions:
+    - name: pod-sets-no-profile
+      expression: "!object.spec.?securityContext.?appArmorProfile.hasValue()"
+    - name: has-privileged-container-without-profile
+      expression: >-
+        (object.spec.containers + object.spec.?initContainers.orValue([])).exists(c,
+          c.?securityContext.?privileged.orValue(false) &&
+          !c.?securityContext.?appArmorProfile.hasValue())
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            spec: Object.spec{
+              containers: object.spec.containers.filter(c,
+                c.?securityContext.?privileged.orValue(false) &&
+                !c.?securityContext.?appArmorProfile.hasValue()
+              ).map(c, Object.spec.containers{
+                name: c.name,
+                securityContext: Object.spec.containers.securityContext{
+                  appArmorProfile: Object.spec.containers.securityContext.appArmorProfile{
+                    type: "Localhost",
+                    localhostProfile: "privileged-container"
+                  }
+                }
+              }),
+              initContainers: object.spec.?initContainers.orValue([]).filter(c,
+                c.?securityContext.?privileged.orValue(false) &&
+                !c.?securityContext.?appArmorProfile.hasValue()
+              ).map(c, Object.spec.initContainers{
+                name: c.name,
+                securityContext: Object.spec.initContainers.securityContext{
+                  appArmorProfile: Object.spec.initContainers.securityContext.appArmorProfile{
+                    type: "Localhost",
+                    localhostProfile: "privileged-container"
+                  }
+                }
+              })
+            }
+          }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: privileged-apparmor-profile
+spec:
+  policyName: privileged-apparmor-profile
