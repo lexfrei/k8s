@@ -32,6 +32,22 @@
   when: node_prep_apparmor_runc is changed
   changed_when: true
 
+# Assigned to privileged pods by the policy in manifests/admission-policies.
+- name: Deploy the profile for privileged containers
+  ansible.builtin.copy:
+    src: privileged-container.apparmor
+    dest: /etc/apparmor.d/privileged-container
+    owner: root
+    group: root
+    mode: "0644"
+    validate: apparmor_parser --skip-kernel-load --skip-cache %s
+  register: node_prep_apparmor_privileged
+
+- name: Load the profile for privileged containers
+  ansible.builtin.command: apparmor_parser --replace /etc/apparmor.d/privileged-container
+  when: node_prep_apparmor_privileged is changed
+  changed_when: true
+
 # Privileged containers run without a container profile, so host profiles
 # attach by path to the same programs inside them. The overrides add what
 # those programs meet there and never on the host itself:

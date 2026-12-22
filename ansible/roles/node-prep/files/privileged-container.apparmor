@@ -1,0 +1,18 @@
+# Managed by Ansible (ansible/roles/node-prep/tasks/apparmor.yml)
+#
+# For privileged containers, which otherwise run unconfined. The kernel
+# attaches host profiles by path to whatever an unconfined task executes, so
+# lsblk, tcpdump or hostname inside such a container ran under rules written
+# for the host. This profile restricts nothing either, but programs started
+# under it stay under it.
+#
+# "allow all" leaves profile changes out; nested container runtimes need them.
+abi <abi/5.0>,
+include <tunables/global>
+
+profile privileged-container flags=(attach_disconnected,mediate_deleted) {
+  allow all,
+  change_profile,
+
+  include if exists <local/privileged-container>
+}
