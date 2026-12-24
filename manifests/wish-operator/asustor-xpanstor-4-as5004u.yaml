@@ -1,0 +1,21 @@
+apiVersion: wishlist.k8s.lex.la/v1alpha1
+kind: Wish
+metadata:
+  name: asustor-xpanstor-4-as5004u
+  namespace: wish-operator
+spec:
+  title: "Asustor Xpanstor 4 (AS5004U)"
+  imageURL: "https://www.asustor.com/images/product_img/AS5004U/AS5004U_F.png"
+  officialURL: "https://www.asustor.com/en/product/AS5004U"
+  purchaseURLs:
+    - "https://market.yandex.ru/card/modul-rasshireniya-setevogo-khranilishcha-asus-as5004u-90ix0052-bw3s00/103524720"
+  msrp: "₽ 37200"
+  tags:
+    - electronics
+    - nas
+    - storage
+    - asustor
+  contextTags:
+    - any-occasion
+  description: "4-bay expansion unit for 3.5\"/2.5\" SATA drives, hot-swap, up to 88 TB raw. Connects over USB 3.2 Gen 2 Type-C (10 Gbps) with a screw-locked cable; also works as a DAS."
+  priority: 5
