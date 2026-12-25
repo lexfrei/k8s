@@ -1,0 +1,19 @@
+apiVersion: wishlist.k8s.lex.la/v1alpha1
+kind: Wish
+metadata:
+  name: asustor-flashstor-12-pro-gen3
+  namespace: wish-operator
+spec:
+  title: "Asustor Flashstor 12 Pro Gen3 (FS812X1)"
+  imageURL: "https://www.servethehome.com/wp-content/uploads/2026/06/asustor-Flashstor-12-Pro-Gen3-Hero.jpg"
+  officialURL: "https://www.asustor.com/news/news_detail?id=36263"
+  tags:
+    - electronics
+    - nas
+    - storage
+    - nvme
+    - asustor
+  contextTags:
+    - any-occasion
+  description: "All-flash NAS with twelve M.2 NVMe slots (up to PCIe 4.0), AMD Ryzen 5 PRO 8640U, DDR5, dual 10GbE, two USB4 ports and HDMI. Announced at Computex 2026, not on sale yet."
+  priority: 5
