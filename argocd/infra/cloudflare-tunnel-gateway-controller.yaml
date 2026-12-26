@@ -11,16 +11,18 @@ spec:
     namespace: cloudflare-tunnel-system
     server: "https://kubernetes.default.svc"
   sources:
-    # TEMPORARY v6.2.2 candidate: the chart at 125aec12, which rolls the
-    # controller without a surge pod, with the released 6.2.1 images. Goes
-    # back to the ghcr.io/lexfrei/charts release once 6.2.2 is out.
+    # TEMPORARY v6.3.0 candidate: the chart at master 65d9f0e1 and the
+    # images CI built from the same tree, pinned by digest. The images
+    # sit in an ephemeral registry and expire there, so this must go
+    # back to the ghcr.io/lexfrei/charts release once 6.3.0 is out.
     - path: charts/cloudflare-tunnel-gateway-controller
       repoURL: https://github.com/lexfrei/cloudflare-tunnel-gateway-controller.git
-      targetRevision: 125aec12bc8cce8c11aa563058b6a3aad639576d
+      targetRevision: 65d9f0e17a8a51e5e73ca041cf3c9f8267a350af
       helm:
         valuesObject:
           image:
-            tag: "6.2.1"
+            repository: ttl.sh/cf-tunnel-gateway-ctrl
+            digest: sha256:1bdaa53d95b95529a289b9f8163dba14b17128097a47ba68bf7dc86da129e086
           controller:
             clusterDomain: "k8s.home.lex.la"
           gatewayClassConfig:
@@ -30,7 +32,8 @@ spec:
               name: "cloudflare-credentials"
           proxy:
             image:
-              tag: "6.2.1"
+              repository: ttl.sh/cf-tunnel-gateway-proxy
+              digest: sha256:4a941d89de0bc60eca9b84324df3b092ca47fd573192f0ef9e697582ec8bd836
             tunnelTokenSecretRef:
               name: "cloudflare-tunnel-token"
             # QUIC handshakes to the edge time out on the current uplink
